@@ -27,8 +27,10 @@ Edge cancels concentrated 2026-11-29 01:00–02:00 (20 + 22), vs 2–8/hour in p
 1. `proxy/Caddyfile`, `proxy/Caddyfile.preview` — removed `encode zstd gzip` from the API vhost.
    Compression buffers proxied event streams; Cloudflare sees a silent origin and cuts at 100s.
    Dashboard vhost keeps gzip (it serves the UI, not LLM streams).
-2. `env/9router-api.env.example` — documented `SUPERVISED_TTFT_MS=45000`, `SUPERVISED_STALL_MS=85000`.
+2. `docker-compose.yml` + `docker-compose.preview.yml` — `SUPERVISED_TTFT_MS=45000`, `SUPERVISED_STALL_MS=85000`
+   live in the compose `environment:` blocks so they ship with every deploy and survive VPS replacement.
    The stall window must stay below Cloudflare's 100s wall so the app reports a timeout instead of the edge.
+   `env/9router-api.env.example` points here rather than duplicating the values (env files are not managed by the deploy workflow).
 
 ## Applied live
 
