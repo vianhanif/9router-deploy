@@ -46,6 +46,10 @@ services:
       NODE_ENV: production
       NINEROUTER_HOME: /app/9router
       NPM_CONFIG_CACHE: /home/node/.npm
+      # Keep the stall guard under Cloudflare's 100s origin timeout, or the edge
+      # 524s before the app can report a timeout.
+      SUPERVISED_TTFT_MS: "45000"
+      SUPERVISED_STALL_MS: "85000"
     volumes:
       - ./data/9router:/app/data
       - ./data-home/9router-home:/app/data-home

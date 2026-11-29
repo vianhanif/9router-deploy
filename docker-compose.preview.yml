@@ -64,6 +64,8 @@ services:
       NODE_ENV: production
       NINEROUTER_HOME: /app/9router
       NPM_CONFIG_CACHE: /home/node/.npm
+      SUPERVISED_TTFT_MS: "45000"
+      SUPERVISED_STALL_MS: "85000"
     volumes:
       - ./data-preview/9router:/app/data
       # NO data-home mount — production's ./data-home/9router-home is shared; preview
