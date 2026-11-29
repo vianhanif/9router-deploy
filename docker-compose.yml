@@ -50,6 +50,7 @@ services:
       # 524s before the app can report a timeout.
       SUPERVISED_TTFT_MS: "45000"
       SUPERVISED_STALL_MS: "85000"
+      EARLY_SSE_FLUSH: "off"
     volumes:
       - ./data/9router:/app/data
       - ./data-home/9router-home:/app/data-home
