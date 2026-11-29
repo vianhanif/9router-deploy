@@ -5,11 +5,13 @@ http://{$SITE_DASHBOARD} {
     encode zstd gzip
 }
 
+# No encode on the API vhost: responses are proxied LLM streams
+# (text/event-stream). Compression buffers the stream and Cloudflare can see a
+# silent origin past its 100s limit -> 524. Bandwidth cost is negligible.
 http://{$SITE_API} {
     reverse_proxy 9router-api:20127 {
         flush_interval -1
     }
-    encode zstd gzip
 }
 
 :80 {
