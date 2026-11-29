@@ -5,11 +5,11 @@ http://9router-dashboard-test.vianhanif.link {
     encode zstd gzip
 }
 
+# No encode on the API vhost — see proxy/Caddyfile (SSE buffering -> 524).
 http://9router-test.vianhanif.link {
     reverse_proxy 9router-api-test:20127 {
         flush_interval -1
     }
-    encode zstd gzip
 }
 
 :80 {
