@@ -62,7 +62,7 @@ jobs:
       # already `sha-<sha>`, so a SHA pin is as deterministic as a tag. Swap back
       # to `vX.Y.Z` in this block whenever both repos are tagged again.
       PIN_9ROUTER: f6a358b4406b58261ab0ca7b50505a1c57ddc4b7     # master @ 9router#55 (v0.5.123 + BytePlus endpoint mode)
-      PIN_9ROUTER_API: e8ad266f1e5ae5e17be58f04a93bea357a99dd15 # master @ 9router-api#17 (request arrival timing)
+      PIN_9ROUTER_API: b99b70c37ee4503e3d333a39ffa7c09f98ceb88a # master @ 9router-api#18 (early SSE flush)
 
     steps:
       - uses: actions/checkout@v7
