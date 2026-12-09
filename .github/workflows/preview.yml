@@ -204,23 +204,33 @@ jobs:
               echo "$sha"
             }
 
-            # Both repos are pinned to the requested branch for preview
-            NINEROUTER_SHA=$(resolve_sha "$BRANCH" "https://github.com/vianhanif/9router.git")
-            APIREPO_SHA=$(resolve_sha "$BRANCH" "https://github.com/vianhanif/9router-api.git")
+            # Resolve only the repos the chosen type actually builds: a preview
+            # branch usually exists in one repo only, so resolving both always
+            # failed with "cannot resolve ref" for the missing one.
+            NINEROUTER_SHA=""
+            APIREPO_SHA=""
+            if [[ "$TYPE" == "dashboard" || "$TYPE" == "both" ]]; then
+              NINEROUTER_SHA=$(resolve_sha "$BRANCH" "https://github.com/vianhanif/9router.git")
+            fi
+            if [[ "$TYPE" == "api" || "$TYPE" == "both" ]]; then
+              APIREPO_SHA=$(resolve_sha "$BRANCH" "https://github.com/vianhanif/9router-api.git")
+            fi
 
-            echo "Building preview: branch=$BRANCH ($NINEROUTER_SHA / $APIREPO_SHA), type=$TYPE"
+            echo "Building preview: branch=$BRANCH (app=${NINEROUTER_SHA:--} api=${APIREPO_SHA:--}), type=$TYPE"
 
             SERVICES=""
+            BUILD_ARGS=""
             if [[ "$TYPE" == "dashboard" || "$TYPE" == "both" ]]; then
               SERVICES="$SERVICES 9router-test"
+              BUILD_ARGS="$BUILD_ARGS --build-arg NINEROUTER_VERSION=$NINEROUTER_SHA"
             fi
             if [[ "$TYPE" == "api" || "$TYPE" == "both" ]]; then
               SERVICES="$SERVICES 9router-api-test"
+              BUILD_ARGS="$BUILD_ARGS --build-arg APIREPO_VERSION=$APIREPO_SHA"
             fi
 
             docker compose -f docker-compose.preview.yml -p 9router-preview build \
-              --build-arg NINEROUTER_VERSION=$NINEROUTER_SHA \
-              --build-arg APIREPO_VERSION=$APIREPO_SHA \
+              $BUILD_ARGS \
               $SERVICES
 
       - name: Start preview stack
