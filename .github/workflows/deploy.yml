@@ -61,8 +61,8 @@ jobs:
       # resolve_sha accepts a 40-char SHA verbatim, and the image tags are
       # already `sha-<sha>`, so a SHA pin is as deterministic as a tag. Swap back
       # to `vX.Y.Z` in this block whenever both repos are tagged again.
-      PIN_9ROUTER: 370bff4f02264814d2a13e65a3414149cbe3882a     # master @ 9router#58 (upstream v0.6.3 merge)
-      PIN_9ROUTER_API: a91da3c981665cbfbc5ac6dd0173c352a74fe70b # master @ 9router-api#20 (full-body stream scan)
+      PIN_9ROUTER: a98737e09b6669f75d075566354a2ab96ae4af65     # master @ 9router#59 (upstream v0.6.5 merge)
+      PIN_9ROUTER_API: 481caffed23d6360bdc874510a3f8ffc986c2d6b # master @ 9router-api#21 (version sync 0.6.5)
 
     steps:
       - uses: actions/checkout@v7
