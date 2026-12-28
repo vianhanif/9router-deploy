@@ -41,7 +41,7 @@ jobs:
         run: |
           set -e
           docker run --rm --entrypoint sh \
-            -e CF_API_TOKEN=dummy \
+            -e CF_API_TOKEN=0123456789abcdef0123456789abcdef01234567 \
             -e ACME_EMAIL=test@example.com \
             -e SITE_DASHBOARD=dashboard.example.com \
             -e SITE_API=api.example.com \
