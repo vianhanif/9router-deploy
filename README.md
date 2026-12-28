@@ -181,15 +181,17 @@ The workflow `.github/workflows/deploy.yml` deploys on:
 
 | Secret | Description |
 |--------|-------------|
-| `TENCENT_HOST` | Deployment server hostname/IP |
+| `TENCENT_HOST` | Deployment server hostname/IP. **Must be the tailnet IP `100.90.85.116`** — the box's `ufw` allows `22/tcp` only from `100.64.0.0/10`, so the public IP times out (`dial tcp ...:22: i/o timeout`) |
 | `TENCENT_USER` | SSH username |
 | `TENCENT_SSH_KEY` | SSH private key for deployment |
 | `GHCR_PULL_TOKEN` | Classic PAT with `read:packages`. The GHCR packages are **public**, so anonymous pulls also work; the token is kept as a defensive fallback if visibility is ever flipped to private. The step fails loudly when the secret is empty |
+| `TS_AUTHKEY` | Tailscale auth key **tagged `tag:ci`**, ephemeral + reusable, used by the `Join tailnet` step so the GitHub-hosted runner can reach the box over the tailnet. Requires the tag in the ACL `tagOwners` and an ssh grant `tag:ci -> 100.90.85.116:22`. An OAuth client (`TS_OAUTH_CLIENT_ID` + `TS_OAUTH_SECRET`) is the documented alternative — see the step comment |
 
 Images are built on GitHub-hosted runners and pushed to the **public** GitHub Container Registry (`ghcr.io/vianhanif/9router-deploy/{9router,9router-api}`), not on the VPS. Public visibility makes storage and egress free. The workflow job carries an explicit `permissions:` block (`contents: read`, `packages: write`, `actions: write`) because the repository's default workflow-token permission is read-only.
 
 **Pipeline steps:**
 
+0. **Join tailnet** — `tailscale/github-action@v3` puts the runner on the tailnet (`TS_AUTHKEY`, `tag:ci`) so its SSH reaches the box, whose `ufw` is tailnet-only. Without it the first SCP/SSH step fails with `dial tcp ...:22: i/o timeout`.
 1. **Resolve source SHAs** — resolves the `9router` / `9router-api` refs to commit SHAs. Accepts a branch, a **tag**, or a literal 40-char SHA. `repository_dispatch` (and a blank `workflow_dispatch`) falls back to the **pinned release** (`PIN_9ROUTER` / `PIN_9ROUTER_API`, currently `v0.5.104`). Annotated tags are peeled (`^{}`) to the commit, since the image build cannot check out a tag object.
 2. **Build & push** — `docker/build-push-action` builds `9router` and `9router-api` on the runner, pushing `:latest` plus a `:sha-<sha>` audit tag to GHCR. Build cache is read-only (`cache-from: type=gha`); `cache-to` was removed after it failed at the 10 GB cache quota.
 3. **Sync config** — copies `docker-compose.yml`, `proxy/Caddyfile`, and both Dockerfiles to `/opt/9router` via SCP (the Dockerfiles stay on the host for the manual-rebuild fallback).
