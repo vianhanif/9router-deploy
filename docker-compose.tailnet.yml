@@ -1,0 +1,44 @@
+# docker-compose.tailnet.yml
+# Tailnet-only TLS front door for the custom domains (Let's Encrypt DNS-01).
+# Separate from docker-compose.yml on purpose: deploy.yml never parses or
+# recreates it, so the production Cloudflare Tunnel path is untouched.
+#
+# Usage (on the box, after stopping `tailscale serve` — see README):
+#   docker compose -f docker-compose.tailnet.yml up -d --build
+#   docker compose -f docker-compose.tailnet.yml down          # rollback step
+#
+# Joins prod network so `9router-api` / `9router` resolve by name. Caddy
+# resolves upstreams lazily, so no depends_on across compose files.
+
+name: 9router-tailnet
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+    compress: "true"
+
+networks:
+  9router-prod-net:
+    external: true
+    name: 9router_9router-net
+
+services:
+  caddy-tailnet:
+    build: ./src/caddy-tailnet
+    image: 9router-caddy-tailnet:local
+    container_name: caddy-tailnet
+    restart: unless-stopped
+    logging: *default-logging
+    env_file: ./env/caddy-tailnet.env
+    volumes:
+      - ./proxy/Caddyfile.tailnet:/etc/caddy/Caddyfile:ro
+      - ./data/caddy-tailnet:/data
+    # Bound to the Tailscale IP on the HOST — never 0.0.0.0 or the public iface.
+    ports:
+      - "100.90.85.116:443:443/tcp"
+      - "100.90.85.116:443:443/udp"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks: [9router-prod-net]

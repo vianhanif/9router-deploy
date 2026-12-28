@@ -1,0 +1,30 @@
+# Tailnet-only front door for the custom domains. Reached only via the
+# Tailscale IP (see the `ports` pin in docker-compose.yml); never on 0.0.0.0.
+# Certificates are issued with Let's Encrypt DNS-01 (Cloudflare), so no inbound
+# port 80/443 from the public internet is needed — the A records point at the
+# CGNAT 100.x address and are unroutable off-tailnet.
+
+{
+	email {env.ACME_EMAIL}
+	acme_dns cloudflare {env.CF_API_TOKEN}
+}
+
+opencode.vianhanif.link {
+	reverse_proxy host.docker.internal:4096 {
+		flush_interval -1
+	}
+}
+
+# No encode on the API vhost — SSE streams; compression buffers them.
+9router.vianhanif.link {
+	reverse_proxy 9router-api:20127 {
+		flush_interval -1
+	}
+}
+
+dashboard.vianhanif.link {
+	reverse_proxy 9router:20128 {
+		flush_interval -1
+	}
+	encode zstd gzip
+}
