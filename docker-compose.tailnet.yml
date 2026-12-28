@@ -43,6 +43,6 @@ services:
       - ./data/caddy-tailnet:/data
     # Bound to the Tailscale IP on the HOST — never 0.0.0.0 or the public iface.
     ports:
-      - "100.90.85.116:443:443/tcp"
-      - "100.90.85.116:443:443/udp"
+      - "${TAILNET_IP}:443:443/tcp"
+      - "${TAILNET_IP}:443:443/udp"
     networks: [9router-prod-net, opencode-net]
