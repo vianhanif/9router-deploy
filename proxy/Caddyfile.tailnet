@@ -22,7 +22,7 @@ opencode.vianhanif.link {
 	}
 }
 
-dashboard.vianhanif.link {
+9router-dashboard.vianhanif.link {
 	reverse_proxy 9router:20128 {
 		flush_interval -1
 	}
