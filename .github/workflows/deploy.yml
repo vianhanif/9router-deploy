@@ -67,6 +67,28 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Join the Tailscale tailnet BEFORE any SSH step. The box's ufw is
+      # tailnet-only (`22/tcp ALLOW 100.64.0.0/10`, `INPUT DROP`), so a
+      # GitHub-hosted runner that is not on the tailnet dies on connect:
+      # `dial tcp <TENCENT_HOST>:22: i/o timeout` (deploy run 52369304581).
+      # The runner keeps this only for the duration of the job.
+      #
+      # Auth: `TS_AUTHKEY` = a Tailscale auth key tagged `tag:ci`,
+      # ephemeral + reusable. Alternative (OAuth client, preferred by
+      # Tailscale for CI): swap the `authkey:` input for
+      #   oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+      #   oauth-secret:    ${{ secrets.TS_OAUTH_SECRET }}
+      # Both need the tag declared in the ACL `tagOwners`. The tailnet ACL
+      # must also grant `tag:ci` -> the box's `100.90.85.116:22` (ssh),
+      # and `TENCENT_HOST` must be the tailnet IP `100.90.85.116` — the
+      # public IP stays ufw-blocked.
+      - name: Join tailnet
+        uses: tailscale/github-action@v3
+        with:
+          authkey: ${{ secrets.TS_AUTHKEY }}
+          tags: tag:ci
+          version: latest
+
       # Source SHAs resolve on the runner (git ls-remote), not over SSH on the
       # VPS — the image build itself also moved off the VPS with this change.
       - name: Resolve source SHAs
