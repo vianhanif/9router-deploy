@@ -34,6 +34,10 @@ flowchart LR
 
 TLS is terminated at the Cloudflare edge; Caddy inside the stack receives plain HTTP from the tunnel and routes by hostname.
 
+> [!IMPORTANT]
+> **The `cloudflared` service is REQUIRED — do not retire it.**
+> Public `https://9router.vianhanif.link` is served exclusively through the Cloudflare Tunnel (`9router-tencent`) → `http://caddy:80` → `9router-api`. Non-browser clients such as Warp reject private/CGNAT/tailnet IPs, so the public endpoint must stay reachable over the public internet via the Tunnel. The tailnet path (see [Tailnet-only custom domains](#tailnet-only-custom-domains-tls)) remains for `opencode`/dashboard access, but it does **not** replace the Tunnel for the public API. Removing the `cloudflared` service or the deploy smoke gate that checks it will break Warp and public API consumers.
+
 ## Infrastructure
 
 ### Deployment host layout
@@ -60,7 +64,7 @@ The stack deploys to `/opt/9router` on the VPS:
 | `9router` | 20128 | Next.js dashboard UI (profile-gated, optional) |
 | `9router-api` | 20127 | Express LLM proxy API |
 | `caddy` | 80 | Reverse proxy (plain HTTP, TLS at Cloudflare edge) |
-| `cloudflared` | — | Cloudflare Tunnel connector |
+| `cloudflared` | — | Cloudflare Tunnel connector — **required** for public `9router.vianhanif.link` |
 
 All services share the `9router-net` bridge network. The VPS exposes no public app ports — ingress is exclusively via the Cloudflare Tunnel.
 
