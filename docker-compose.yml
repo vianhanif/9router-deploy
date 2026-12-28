@@ -74,6 +74,8 @@ services:
     depends_on:
       9router-api: { condition: service_healthy }
 
+  # REQUIRED for the public API: serves https://9router.vianhanif.link via Cloudflare
+  # Tunnel -> caddy:80. Do not remove — Warp/non-browser clients reject tailnet IPs.
   cloudflared:
     image: cloudflare/cloudflared:2026.12.2
     container_name: cloudflared
