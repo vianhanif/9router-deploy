@@ -25,8 +25,29 @@ COPY --from=source /app/source/package.json ./
 # native build (better-sqlite3) ETIMEDOUTs on the IPv6 attempt during cold builds.
 # Same fix as src/9router-api/Dockerfile (PR #9).
 ENV NODE_OPTIONS=--dns-result-order=ipv4first
-# Fix arborist crash ("edgesOut") in npm 10.9.8 by upgrading to stable 11.x
-RUN npm install -g npm@11 && npm install
+# Fix arborist crash ("edgesOut") in npm 10.9.8 by upgrading to stable 11.x.
+#
+# NOTE: upstream `vianhanif/9router` ships NO `package-lock.json`, so `npm ci`
+# (the deterministic path) is impossible here — there is no lock to copy or
+# respect. `npm install` resolves floating ranges every build, and npm treats
+# `optionalDependencies` as best-effort: a fetch hiccup silently drops them,
+# which then fails the Next build with
+#   Module not found: Can't resolve '@aws-sdk/credential-providers'
+# (deploy run 52373323143). Retries widen the fetch window; the explicit
+# repair below re-installs the two optional deps the build/runtime really need
+# and fails loudly if that also fails, instead of dying later in webpack.
+RUN npm install -g npm@11 && \
+    npm install --no-audit --no-fund \
+      --fetch-retries=5 --fetch-retry-factor=2 \
+      --fetch-retry-mintimeout=10000 --fetch-retry-maxtimeout=120000 \
+      --fetch-timeout=300000
+# ponytail: repair-guard for optionalDependencies, not a real lock. Remove once
+# upstream 9router commits a package-lock.json — then switch to `npm ci`.
+RUN for p in @aws-sdk/credential-providers better-sqlite3; do \
+      node -e "require.resolve('$p')" 2>/dev/null || \
+      npm install --no-save --no-audit --no-fund \
+        --fetch-retries=5 --fetch-retry-maxtimeout=120000 "$p"; \
+    done
 
 # Install lazy-runtime deps (wreq-js, playwright-core) in isolated dir
 # for later copying to runner. These are loaded by lazyRuntime.js via createRequire
