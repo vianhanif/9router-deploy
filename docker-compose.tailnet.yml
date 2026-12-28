@@ -26,7 +26,7 @@ networks:
 
 services:
   caddy-tailnet:
-    build: ./src/caddy-tailnet
+    build: ./caddy-tailnet
     image: 9router-caddy-tailnet:local
     container_name: caddy-tailnet
     restart: unless-stopped

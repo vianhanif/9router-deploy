@@ -11,7 +11,7 @@ create 3 DNS-only A records. No live containers touched.
   recreates it. Joins `9router_9router-net` (external); `ports` pin
   `100.90.85.116:443` on the host (never `0.0.0.0`); `extra_hosts:
   host-gateway` for `host.docker.internal`.
-- `src/caddy-tailnet/Dockerfile` — Caddy + `caddy-dns/cloudflare` (stock caddy
+- `caddy-tailnet/Dockerfile` — Caddy + `caddy-dns/cloudflare` (stock caddy
   has no DNS module).
 - `proxy/Caddyfile.tailnet` — `acme_dns cloudflare` (DNS-01); routes
   `opencode`→`host.docker.internal:4096`, `9router`→`9router-api:20127`,

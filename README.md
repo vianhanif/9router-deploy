@@ -257,7 +257,7 @@ inside the Tailscale tailnet**:
 DNS is three **DNS-only A records** → `100.90.85.116` (the Tailscale IP). That
 is a CGNAT address, so public clients cannot reach it; only tailnet members can.
 Certificates use **DNS-01** (`acme_dns cloudflare`), so no inbound public port
-80/443 is required. The image is built from `src/caddy-tailnet/Dockerfile`
+80/443 is required. The image is built from `caddy-tailnet/Dockerfile`
 because stock Caddy has no Cloudflare DNS module.
 
 `ports` pin `100.90.85.116:443` on the host — never `0.0.0.0` or the public
