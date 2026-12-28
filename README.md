@@ -250,7 +250,7 @@ inside the Tailscale tailnet**:
 
 | Hostname | Upstream |
 |---|---|
-| `opencode.vianhanif.link` | `host.docker.internal:4096` (opencode on the box) |
+| `opencode.vianhanif.link` | `opencode:4096` (opencode container, shared network) |
 | `9router.vianhanif.link` | `9router-api:20127` |
 | `dashboard.vianhanif.link` | `9router:20128` |
 
@@ -263,6 +263,12 @@ because stock Caddy has no Cloudflare DNS module.
 `ports` pin `100.90.85.116:443` on the host — never `0.0.0.0` or the public
 interface. The stack is deliberately separate from `docker-compose.yml`, so the
 production deploy pipeline never creates, parses, or restarts it.
+
+`caddy-tailnet` joins two external networks: `9router_9router-net` (for
+`9router-api`/`9router`) and `opencode-sandbox_opencode-net` (for `opencode`).
+Both pre-exist on the box; the opencode host port is published only on
+`127.0.0.1:4096`, so the upstream is reached by container name over the shared
+network, not through a host gateway.
 
 **Prerequisites (box):** `env/caddy-tailnet.env` with `CF_API_TOKEN` (Cloudflare
 token scoped to `vianhanif.link` → Zone.DNS.Edit) and `ACME_EMAIL`; tailnet ACL

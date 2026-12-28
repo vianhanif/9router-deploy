@@ -10,7 +10,7 @@
 }
 
 opencode.vianhanif.link {
-	reverse_proxy host.docker.internal:4096 {
+	reverse_proxy opencode:4096 {
 		flush_interval -1
 	}
 }

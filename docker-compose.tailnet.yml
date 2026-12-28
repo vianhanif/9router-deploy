@@ -23,6 +23,12 @@ networks:
   9router-prod-net:
     external: true
     name: 9router_9router-net
+  # Created by the opencode-sandbox stack; must exist before `up`. Gives
+  # caddy-tailnet direct container-to-container access to `opencode:4096`
+  # (the host port is published only on 127.0.0.1, unreachable via host-gateway).
+  opencode-net:
+    external: true
+    name: opencode-sandbox_opencode-net
 
 services:
   caddy-tailnet:
@@ -39,6 +45,4 @@ services:
     ports:
       - "100.90.85.116:443:443/tcp"
       - "100.90.85.116:443:443/udp"
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    networks: [9router-prod-net]
+    networks: [9router-prod-net, opencode-net]
