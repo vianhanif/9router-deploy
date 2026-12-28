@@ -15,13 +15,6 @@ opencode.vianhanif.link {
 	}
 }
 
-# No encode on the API vhost — SSE streams; compression buffers them.
-9router.vianhanif.link {
-	reverse_proxy 9router-api:20127 {
-		flush_interval -1
-	}
-}
-
 9router-dashboard.vianhanif.link {
 	reverse_proxy 9router:20128 {
 		flush_interval -1
