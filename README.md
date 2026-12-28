@@ -242,6 +242,57 @@ Images are built on GitHub-hosted runners and pushed to the **public** GitHub Co
 
 **Concurrency:** the preview lock (`preview-9router-deploy`) is separate from the production lock (`deploy-9router`), so the two pipelines never block each other.
 
+## Tailnet-only custom domains (TLS)
+
+`docker-compose.tailnet.yml` runs a separate `caddy-tailnet` container that
+serves valid Let's Encrypt certificates for three hostnames, reachable **only
+inside the Tailscale tailnet**:
+
+| Hostname | Upstream |
+|---|---|
+| `opencode.vianhanif.link` | `opencode:4096` (opencode container, shared network) |
+| `9router.vianhanif.link` | `9router-api:20127` |
+| `dashboard.vianhanif.link` | `9router:20128` |
+
+DNS is three **DNS-only A records** → `100.90.85.116` (the Tailscale IP). That
+is a CGNAT address, so public clients cannot reach it; only tailnet members can.
+Certificates use **DNS-01** (`acme_dns cloudflare`), so no inbound public port
+80/443 is required. The image is built from `caddy-tailnet/Dockerfile`
+because stock Caddy has no Cloudflare DNS module.
+
+`ports` pin `100.90.85.116:443` on the host — never `0.0.0.0` or the public
+interface. The stack is deliberately separate from `docker-compose.yml`, so the
+production deploy pipeline never creates, parses, or restarts it.
+
+`caddy-tailnet` joins two external networks: `9router_9router-net` (for
+`9router-api`/`9router`) and `opencode-sandbox_opencode-net` (for `opencode`).
+Both pre-exist on the box; the opencode host port is published only on
+`127.0.0.1:4096`, so the upstream is reached by container name over the shared
+network, not through a host gateway.
+
+**Prerequisites (box):** `env/caddy-tailnet.env` with `CF_API_TOKEN` (Cloudflare
+token scoped to `vianhanif.link` → Zone.DNS.Edit) and `ACME_EMAIL`; tailnet ACL
+allowing `443` (TCP + UDP for HTTP/3) to the box. See
+`env/caddy-tailnet.env.example`.
+
+**Cut over from `tailscale serve` (when ready to deploy):**
+
+```bash
+cd /opt/9router
+tailscale serve status > /tmp/tailscale-serve.before   # rollback record
+tailscale serve reset                                  # free tailnet :443
+docker compose -f docker-compose.tailnet.yml up -d --build
+curl -fsS https://dashboard.vianhanif.link/api/health  # verify from a tailnet client
+```
+
+**Rollback:**
+
+```bash
+docker compose -f docker-compose.tailnet.yml down
+# Re-run the exact `tailscale serve` command(s) captured in the status output
+# above (it shows the mode/port -> target), restoring the previous ingress.
+```
+
 ## Environment Variables
 
 ### 9router.env

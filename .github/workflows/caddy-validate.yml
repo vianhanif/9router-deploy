@@ -1,0 +1,50 @@
+name: caddy-validate
+
+# Validates the Caddy configs on PRs (syntax + directives). Builds the
+# caddy-tailnet image because the Cloudflare DNS-01 module is not in the stock
+# caddy image — a plain `caddy validate` would reject `acme_dns cloudflare`.
+# No VPS contact, no DNS/ACME calls (validate is static).
+
+on:
+  pull_request:
+    paths:
+      - 'proxy/**'
+      - 'docker-compose*.yml'
+      - 'caddy-tailnet/**'
+      - '.github/workflows/caddy-validate.yml'
+  push:
+    branches: [ master ]
+    paths:
+      - 'proxy/**'
+      - 'docker-compose*.yml'
+      - 'caddy-tailnet/**'
+      - '.github/workflows/caddy-validate.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: caddy-validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build caddy-tailnet (cloudflare DNS)
+        run: docker build -t caddy-tailnet:validate caddy-tailnet
+
+      - name: Validate Caddyfiles
+        run: |
+          set -e
+          docker run --rm --entrypoint sh \
+            -e CF_API_TOKEN=0123456789abcdef0123456789abcdef01234567 \
+            -e ACME_EMAIL=test@example.com \
+            -e SITE_DASHBOARD=dashboard.example.com \
+            -e SITE_API=api.example.com \
+            -v "$PWD/proxy:/etc/caddy:ro" \
+            caddy-tailnet:validate \
+            -ec 'caddy validate --adapter caddyfile --config /etc/caddy/Caddyfile.tailnet && caddy validate --adapter caddyfile --config /etc/caddy/Caddyfile'
