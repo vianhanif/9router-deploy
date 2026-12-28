@@ -254,13 +254,13 @@ inside the Tailscale tailnet**:
 | `9router.vianhanif.link` | `9router-api:20127` |
 | `dashboard.vianhanif.link` | `9router:20128` |
 
-DNS is three **DNS-only A records** → `100.90.85.116` (the Tailscale IP). That
+DNS is three **DNS-only A records** → `<TAILNET_IP>` (the Tailscale IP). That
 is a CGNAT address, so public clients cannot reach it; only tailnet members can.
 Certificates use **DNS-01** (`acme_dns cloudflare`), so no inbound public port
 80/443 is required. The image is built from `caddy-tailnet/Dockerfile`
 because stock Caddy has no Cloudflare DNS module.
 
-`ports` pin `100.90.85.116:443` on the host — never `0.0.0.0` or the public
+`ports` pin `<TAILNET_IP>:443` on the host — never `0.0.0.0` or the public
 interface. The stack is deliberately separate from `docker-compose.yml`, so the
 production deploy pipeline never creates, parses, or restarts it.
 
